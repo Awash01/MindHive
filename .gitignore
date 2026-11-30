@@ -144,8 +144,6 @@ chroma_db/
 # RAG / AI / ML MODELS
 # ============================================================
 
-models/
-model/
 checkpoints/
 
 *.bin
