@@ -27,7 +27,7 @@ app.use("/api/billing", protect, proxyWithHeader(process.env.BILLING_SERVICE_URL
 app.get("/api/me", protect, getCurrentUser);
 
 app.get("/", (req, res) => {
-  res.json({ message: "Gateway is running" });
+  res.json({ message: "Gateway is running Hey!" });
 });
 
 app.listen(port, () => {
