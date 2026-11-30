@@ -205,6 +205,7 @@ generated-files/
 docker-compose.override.yml
 docker-compose.local.yml
 docker-compose.*.local.yml
+.dockerignore
 
 # Local Docker data
 .docker/

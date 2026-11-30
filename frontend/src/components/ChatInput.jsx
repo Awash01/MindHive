@@ -5,16 +5,21 @@ import {
   ImageIcon,
   MessagesSquare,
   Mic,
+  MicOff,
   Paperclip,
   Presentation,
   Send,
   X,
   Zap,
 } from "lucide-react";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import sendMessage from "../features/sendMessage.js";
 import { useDispatch, useSelector } from "react-redux";
-import { addMessage, setArtifacts, setIsLoading } from "../redux/messageSlice.js";
+import {
+  addMessage,
+  setArtifacts,
+  setIsLoading,
+} from "../redux/messageSlice.js";
 import { createConversation } from "./../features/createConversation.js";
 import {
   addConversation,
@@ -25,16 +30,58 @@ import { updateConversation } from "../features/updateConversation.js";
 import { useRef } from "react";
 
 function ChatInput() {
-  const {isLoading} = useSelector(state=>state)
+  const { isLoading } = useSelector((state) => state);
   const [value, setValue] = useState("");
   const [selectedAgent, setSelectedAgent] = useState("Auto");
   const { selectedConversation } = useSelector((state) => state.conversation);
   const [selectedFile, setSelectedFile] = useState(null);
+  const [listening, setListening] = useState(false);
+  const recognitionRef = useRef(null);
+  useEffect(() => {
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = true;
+    recognition.continuous = true;
+    recognition.onresult = (event) => {
+      let transcript = "";
+
+      for (
+        let index = event.resultIndex;
+        index < event.results.length;
+        index++
+      ) {
+        transcript += event.results[index][0].transcript;
+      }
+
+      setValue(transcript);
+    };
+    recognition.onend = () => {
+      setListening(false);
+    };
+    recognitionRef.current = recognition;
+  }, []);
+
+  const toggleMic = () => {
+    if (!recognitionRef.current) {
+      alert("Speech recognition is not supported");
+    }
+    if (listening) {
+      recognitionRef.current.stop();
+      setListening(false);
+    } else {
+      recognitionRef.current.start();
+      setListening(true);
+    }
+  };
+
   const fileRef = useRef(null);
 
   const dispatch = useDispatch();
   const handleSendMessage = async () => {
-    dispatch(setIsLoading(true))
+    dispatch(setIsLoading(true));
     let conversation = selectedConversation;
     if (!conversation) {
       const conv = await createConversation();
@@ -60,16 +107,15 @@ function ChatInput() {
     formData.append("prompt", value.trim());
     formData.append("conversationId", conversation?._id);
     formData.append("agent", selectedAgent.toLowerCase());
-    if(selectedFile){
+    if (selectedFile) {
       formData.append("file", selectedFile);
     }
-   
 
     dispatch(addMessage({ role: "user", content: value.trim() }));
     setValue("");
     const data = await sendMessage(formData);
-     dispatch(setIsLoading(false))
-    setSelectedFile(null)
+    dispatch(setIsLoading(false));
+    setSelectedFile(null);
     dispatch(setArtifacts(data.artifacts || []));
     dispatch(
       addMessage({
@@ -217,8 +263,24 @@ function ChatInput() {
             >
               <Paperclip size={16} />
             </button>
-            <button className="flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 hover:text-slate-400 hover:bg-white/[0.05] border border-transparent hover:border-white/[0.06] transition-all duration-150 bg-transparent cursor-pointer">
-              <Mic size={16} />
+            <button
+              onClick={toggleMic}
+              className={`relative flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-200 cursor-pointer ${
+                listening
+                  ? "bg-cyan-500 text-white shadow-[0_0_15px_rgba(6,182,212,0.45)]"
+                  : "bg-transparent text-slate-600 hover:text-slate-300 hover:bg-white/[0.05]"
+              }`}
+            >
+              {listening && (
+                <>
+                  <span className="absolute inset-0 rounded-lg bg-cyan-400/30 animate-ping" />
+                  <span className="absolute -inset-1 rounded-xl border border-cyan-400/40 animate-pulse" />
+                </>
+              )}
+
+              <span className="relative z-10">
+                {listening ? <Mic size={16} /> : <MicOff size={16} />}
+              </span>
             </button>
           </div>
           <button
