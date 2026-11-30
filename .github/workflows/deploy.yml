@@ -1,3 +1,4 @@
+
 name: mindhive deployment
 
 on:
@@ -27,10 +28,6 @@ jobs:
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-
-
-
-      
       - name: Build Gateway
         run: |
           docker build \
@@ -46,8 +43,6 @@ jobs:
         run: |
           docker push \
           $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/gateway:latest
-
-
 
       - name: Build Auth
         run: |
@@ -65,9 +60,6 @@ jobs:
           docker push \
           $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/auth-service:latest
 
-
-
-
       - name: Build Chat
         run: |
           docker build \
@@ -83,10 +75,6 @@ jobs:
         run: |
           docker push \
           $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/chat-service:latest
-
-
-
-
 
       - name: Build Agent
         run: |
@@ -104,9 +92,6 @@ jobs:
           docker push \
           $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/agent-service:latest
 
-
-
-
       - name: Build Billing
         run: |
           docker build \
@@ -122,9 +107,6 @@ jobs:
         run: |
           docker push \
           $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/billing-service:latest
-
-
-
 
       - name: deploy gateway
         run: |
@@ -161,7 +143,7 @@ jobs:
             --service ${{ secrets.BILLING_SERVICE }} \
             --force-new-deployment
 
-    deploy-frontend:
+  deploy-frontend:
     needs: deploy-backend
     runs-on: ubuntu-latest
     steps:
@@ -180,7 +162,6 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{env.AWS_REGION}}
-
 
       - name: upload to S3
         run: |
